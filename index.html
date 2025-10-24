@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Countdown — 26 Oct 2025 (Thailand Time)</title>
+  <style>
+    :root { --bg: #0b0f1a; --fg: #e6edf3; --muted:#9aa4af; --accent:#6aa9ff; }
+    html, body { height: 100%; }
+    body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Inter, Arial, sans-serif; background: radial-gradient(1200px 800px at 70% -20%, #89816e 0%, #625a48 45%, #5d503d 100%); color: var(--fg); display:flex; align-items:center; justify-content:center; }
+    .wrap { text-align:center; padding: 2rem; max-width: 900px; width: 100%; }
+    h1 { font-weight: 700; letter-spacing: .02em; margin: 0 0 .75rem; font-size: clamp(1.4rem, 1.5rem + 1.5vw, 2.5rem); }
+    p.sub { color: var(--muted); margin: 0 0 2rem; }
+
+    .grid { display:grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: .9rem; max-width: 780px; margin: 0 auto 2rem; }
+    .card { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); border-radius: 1.25rem; padding: 1.25rem; box-shadow: 0 10px 30px rgba(0,0,0,.25), inset 0 0 0 1px rgba(255,255,255,.02); }
+    .num { font-size: clamp(2rem, 2rem + 3vw, 4rem); font-weight: 800; line-height: 1; }
+    .lbl { margin-top: .4rem; font-size: .9rem; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+
+    .footer { color: var(--muted); font-size: .9rem; }
+    .accent { color: var(--accent); }
+
+    img#theImage { max-width: min(90vw, 900px); width: 100%; height: auto; border-radius: 0; border: 1px solid rgba(255,255,255,.1); box-shadow: 0 10px 30px rgba(0,0,0,.35); display:none; }
+
+    @media (max-width: 640px) {
+      .grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+
+    <section id="countdown">
+      <div class="grid" role="timer" aria-live="polite">
+        <div class="card"><div class="num" id="days">–</div><div class="lbl">Days</div></div>
+        <div class="card"><div class="num" id="hours">–</div><div class="lbl">Hours</div></div>
+        <div class="card"><div class="num" id="minutes">–</div><div class="lbl">Minutes</div></div>
+        <div class="card"><div class="num" id="seconds">–</div><div class="lbl">Seconds</div></div>
+      </div>
+      <div class="footer" id="tz-note"></div>
+    </section>
+
+    <img id="theImage" src="image.png" alt="Event image" />
+  </main>
+
+  <script>
+    // Target: 26 Oct 2025 00:00:00 in Thailand (UTC+7)
+    const target = new Date('2025-10-26T00:00:00+07:00'); // fixed absolute moment
+
+    const el = {
+      days: document.getElementById('days'),
+      hours: document.getElementById('hours'),
+      minutes: document.getElementById('minutes'),
+      seconds: document.getElementById('seconds'),
+      cd: document.getElementById('countdown'),
+      img: document.getElementById('theImage'),
+      note: document.getElementById('tz-note'),
+    };
+
+    // Show viewer's local time for that instant, for clarity
+    try {
+      const localStr = new Intl.DateTimeFormat(undefined, {
+        dateStyle: 'full', timeStyle: 'long'
+      }).format(target);
+    } catch(e) { /* ignore */ }
+
+    function update() {
+      const now = new Date();
+      const diff = target.getTime() - now.getTime();
+
+      if (diff <= 0) {
+        // Time reached: show the image, hide countdown
+        el.cd.style.display = 'none';
+        el.img.style.display = 'block';
+        clearInterval(timer);
+        return;
+      }
+
+      const totalSeconds = Math.floor(diff / 1000);
+      const days = Math.floor(totalSeconds / 86400);
+      const hours = Math.floor((totalSeconds % 86400) / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+
+      el.days.textContent = days.toString();
+      el.hours.textContent = hours.toString().padStart(2, '0');
+      el.minutes.textContent = minutes.toString().padStart(2, '0');
+      el.seconds.textContent = seconds.toString().padStart(2, '0');
+    }
+
+    // First paint and tick every second
+    update();
+    const timer = setInterval(update, 1000);
+  </script>
+</body>
+</html>
